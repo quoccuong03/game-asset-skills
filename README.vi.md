@@ -7,4 +7,12 @@ Hai skill mình dùng với Claude Code để làm và phát hành game Unity nh
 - **`blender-quality-gate`**: đo file GLB/FBX bằng code trong Blender, render ảnh kiểm tra, rồi để một agent khác chấm. Agent dựng model không được tự chấm mình.
 - **`unity-mobile-release`**: build iOS/Android bằng dòng lệnh, mở app thật trên máy ảo để chắc nó không văng, rồi mới đưa lên TestFlight.
 
-Cách cài, giới hạn và ghi công tác giả gốc: xem [README.md](README.md).
+## Cài đặt
+
+```bash
+npx skills add quoccuong03/game-asset-skills
+```
+
+Sau đó chạy `scripts/fetch_upstream.sh` trong thư mục `blender-quality-gate` vừa cài, để tải các script gốc ở đúng một commit cố định.
+
+Cách cài tay, giới hạn và ghi công tác giả gốc: xem [README.md](README.md).
