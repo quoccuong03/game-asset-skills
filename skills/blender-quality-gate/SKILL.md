@@ -16,7 +16,7 @@ brief ─► maker ─► qa_gate.py ─► judge ─► gate ─► person appr
 
 ## Setup
 
-Needs Blender (tested with 5.3), Python 3.9+ and Pillow. Run `bash scripts/fetch_upstream.sh` once; it downloads four MIT-licensed review scripts at a pinned commit. If Blender is not on the PATH, set `BLENDER` to its executable.
+Needs Blender (tested with 5.3), Python 3.9+ and Pillow. Run `bash scripts/fetch_upstream.sh` once; it downloads four MIT-licensed review scripts and [Asset Checker](https://github.com/quoccuong03/asset-checker), all at pinned commits. Asset Checker needs Node.js 22+; without it the gate prints a warning and skips that check. If Blender is not on the PATH, set `BLENDER` to its executable.
 
 ## Roles
 
@@ -38,7 +38,7 @@ Needs Blender (tested with 5.3), Python 3.9+ and Pillow. Run `bash scripts/fetch
      --qa qa/round1 --budget-tris 3000 --height 0.4 1.5 --closed
    ```
 
-   `--closed` requires a watertight mesh; leave it out for leaves, hair and cloth. `--emissive` adds dark-background images for glowing assets. `--fbx` also re-imports the FBX. Exit code 0 is a pass.
+   `--closed` requires a watertight mesh; leave it out for leaves, hair and cloth. `--emissive` adds dark-background images for glowing assets. `--fbx` also re-imports the FBX. `--profile mobile|pc|web` sets the Asset Checker limits (default `mobile`): its errors fail the gate, its warnings (heavy textures, for example) are printed; fix them or note the reason in the ledger. Exit code 0 is a pass.
 4. On FAIL, send the list back to the maker and skip the judge. It still counts as a round.
 5. On PASS, start a new judge agent with `templates/judge-prompt.md`.
 6. The gate passes when the measurements pass and the judge gives an average of at least 8, no score below 7 and no Critical finding.

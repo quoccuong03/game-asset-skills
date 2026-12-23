@@ -13,6 +13,6 @@ Hai skill mình dùng với Claude Code để làm và phát hành game Unity nh
 npx skills add quoccuong03/game-asset-skills
 ```
 
-Sau đó chạy `scripts/fetch_upstream.sh` trong thư mục `blender-quality-gate` vừa cài, để tải các script gốc ở đúng một commit cố định.
+Sau đó chạy `scripts/fetch_upstream.sh` trong thư mục `blender-quality-gate` vừa cài, để tải các script gốc và [Asset Checker](https://github.com/quoccuong03/asset-checker) ở đúng một commit cố định. Asset Checker cần Node.js 22 trở lên; không có thì bước đó được bỏ qua.
 
 Cách cài tay, giới hạn và ghi công tác giả gốc: xem [README.md](README.md).

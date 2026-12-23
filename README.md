@@ -20,7 +20,7 @@ Two skills I use with Claude Code to make and ship small Unity games: one stops 
 npx skills add quoccuong03/game-asset-skills
 ```
 
-Then run `scripts/fetch_upstream.sh` inside the installed `blender-quality-gate` folder. It downloads the upstream review scripts at a pinned commit.
+Then run `scripts/fetch_upstream.sh` inside the installed `blender-quality-gate` folder. It downloads the upstream review scripts and [Asset Checker](https://github.com/quoccuong03/asset-checker) at pinned commits. Asset Checker needs Node.js 22+ and is skipped without it.
 
 Or install by hand:
 

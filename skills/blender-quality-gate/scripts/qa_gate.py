@@ -15,6 +15,8 @@ Checks (FAIL unless noted):
   - --closed: zero non-manifold and boundary edges (rocks, props); otherwise only reported
   - upstream/validate.py has no FAIL
   - upstream/roundtrip.py ERRORS empty (on --fbx if given, else the GLB)
+  - Asset Checker (GLB/glTF only, needs Node.js 22+): its errors FAIL, its warnings are WARN (texture size and
+    memory, draw calls, bad faces, weights...). --profile mobile|pc|web, default mobile
 Images for the judge: material 4 views, clay 3/4, wire 3/4, concept-vs-render sheet (+ IoU, info only).
 
 """
@@ -23,6 +25,7 @@ import argparse, json, os, subprocess, sys, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 UP = os.path.join(HERE, "upstream")
 PY_PIL = sys.executable  # needs Pillow
+CHECKER = os.environ.get("ASSET_CHECKER") or os.path.join(UP, "asset-checker", "server", "cli.js")
 BLENDER = os.environ.get("BLENDER") or shutil.which("blender") or "/Applications/Blender.app/Contents/MacOS/Blender"
 
 
@@ -45,6 +48,7 @@ def main():
     p.add_argument("--height", type=float, nargs=2, required=True, metavar=("MIN", "MAX"))
     p.add_argument("--closed", action="store_true", help="require watertight mesh")
     p.add_argument("--emissive", action="store_true", help="asset glows: also give the judge dark-background copies")
+    p.add_argument("--profile", choices=["mobile", "pc", "web"], default="mobile", help="Asset Checker limits")
     a = p.parse_args()
     if not os.path.exists(os.path.join(UP, "validate.py")):
         p.error("run scripts/fetch_upstream.sh first")
@@ -87,6 +91,8 @@ def main():
                      % (st["nonmanifold_edges"], st["boundary_edges"]))
     elif open_edges:
         warns.append("open/non-manifold edges: %d" % open_edges)
+
+    checker = asset_check(a, qa, fails, warns)
 
     vjson = os.path.join(qa, "validate.json")
     blender(os.path.join(UP, "validate.py"), "--blend", blend, "--collections", "LOW",
@@ -148,8 +154,34 @@ def main():
         if os.path.exists(mj):
             iou = json.load(open(mj)).get("iou")
 
-    extra = {"stats": st, "concept_iou_info_only": iou, "judge_images": imgs}
+    extra = {"stats": st, "asset_checker": checker, "concept_iou_info_only": iou, "judge_images": imgs}
     return finish(qa, fails, warns, extra)
+
+
+def asset_check(a, qa, fails, warns):
+    """Asset Checker reads the delivered file itself, so it sees texture memory that the Blender checks miss."""
+    if not a.file.lower().endswith((".glb", ".gltf")):
+        warns.append("Asset Checker skipped: it reads GLB/glTF only")
+        return None
+    node = shutil.which("node")
+    if not node or not os.path.exists(CHECKER):
+        warns.append("Asset Checker skipped: " + ("not found at " + CHECKER if node else "Node.js is not installed"))
+        return None
+    try:
+        r = subprocess.run([node, CHECKER, "--profile", a.profile, "--fail-on", "never", "--format", "json",
+                            os.path.abspath(a.file)], capture_output=True, text=True, timeout=120)
+        res = json.loads(r.stdout)[0]
+        if r.returncode:
+            raise ValueError("exit %d" % r.returncode)
+    except (subprocess.TimeoutExpired, ValueError, IndexError) as e:
+        fails.append("Asset Checker crashed: %s" % str(e)[:200])
+        return None
+    with open(os.path.join(qa, "asset_checker.json"), "w") as f:
+        json.dump(res, f, indent=2, ensure_ascii=False)
+    for i in res["issues"]:
+        if i["level"] != "info":
+            (fails if i["level"] == "error" else warns).append("Asset Checker (%s): %s" % (a.profile, i["en"]))
+    return {"profile": a.profile, "score": res["score"], "verdict": res["verdict"]}
 
 
 def finish(qa, fails, warns, extra):
