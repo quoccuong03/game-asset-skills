@@ -1,0 +1,17 @@
+--- a/review_render.py
++++ b/review_render.py
+@@ -218,9 +218,14 @@
+     if a.mode == "wire":
+         for o in scope:
+             if o.type == "MESH" and not any(m.type == "WIREFRAME" and m.name == "_review_wire" for m in o.modifiers):
++                # GLB imports split verts on UV seams; unwelded slivers make Wireframe explode
++                # into huge spikes. Weld first, no even-offset.
++                wd = o.modifiers.new("_review_weld", "WELD")
++                wd.merge_threshold = 1e-4
+                 w = o.modifiers.new("_review_wire", "WIREFRAME")
+                 w.thickness = max(0.0005, extent * 0.0025)
+                 w.use_replace = True
++                w.use_even_offset = False
+     if engine == "workbench":
+         scene.render.engine = "BLENDER_WORKBENCH"
+         sh = scene.display.shading
