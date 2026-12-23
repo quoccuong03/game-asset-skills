@@ -17,6 +17,14 @@ Two skills I use with Claude Code to make and ship small Unity games: one stops 
 ## Install
 
 ```bash
+npx skills add quoccuong03/game-asset-skills
+```
+
+Then run `scripts/fetch_upstream.sh` inside the installed `blender-quality-gate` folder. It downloads the upstream review scripts at a pinned commit.
+
+Or install by hand:
+
+```bash
 git clone https://github.com/quoccuong03/game-asset-skills.git
 cp -r game-asset-skills/skills/* ~/.claude/skills/
 bash ~/.claude/skills/blender-quality-gate/scripts/fetch_upstream.sh
